@@ -13,7 +13,7 @@ const CONFIG = {
     start: "img/tarta.png",
     thinking: ["img/pensando1.png", "img/pensando2.png"], // alternan
     correct: "img/celebrando.png",
-    wrong: "img/enfadada.png",
+    wrong: ["img/enfadada1.png", "img/enfadada2.png", "img/llorando.png"], // sube el drama con cada fallo en la misma pregunta
     victory: "img/victoria.png",
     extra: "img/picara.png",
   },
@@ -95,9 +95,10 @@ let token = 0;          // invalida escrituras antiguas
 let skipFn = null;      // permite saltar la animación al tocar el diálogo
 let thinkCount = 0;
 let current = 0;        // pregunta actual
+let fails = 0;          // fallos en la pregunta actual
 
 // Precarga de imágenes
-const allImgs = [CONFIG.img.start, ...CONFIG.img.thinking, CONFIG.img.correct, CONFIG.img.wrong,
+const allImgs = [CONFIG.img.start, ...CONFIG.img.thinking, CONFIG.img.correct, ...CONFIG.img.wrong,
   CONFIG.img.victory, CONFIG.img.extra, CONFIG.extra.optionA.img, CONFIG.extra.optionB.img];
 allImgs.forEach((s) => { const i = new Image(); i.src = s; });
 
@@ -167,6 +168,7 @@ function confetti(n = 70) {
 /* ---------------- Pantallas ---------------- */
 function showStart() {
   current = 0;
+  fails = 0;
   setAvatar(CONFIG.img.start);
   say(CONFIG.welcome, [{ label: CONFIG.startButton, onClick: showQuestion }]);
 }
@@ -187,7 +189,7 @@ function showCorrect() {
 }
 
 function showWrong() {
-  setAvatar(CONFIG.img.wrong);
+  setAvatar(CONFIG.img.wrong[Math.min(fails++, CONFIG.img.wrong.length - 1)]);
   say(CONFIG.questions[current].lose, [
     { label: CONFIG.retryButton, onClick: showQuestion },
     { label: CONFIG.kissButton, onClick: showKiss },
@@ -204,6 +206,7 @@ function showKiss() {
 }
 
 function nextStep() {
+  fails = 0;
   current++;
   current < CONFIG.questions.length ? showQuestion() : showVictory();
 }
