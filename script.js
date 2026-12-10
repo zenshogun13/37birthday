@@ -15,7 +15,7 @@ const CONFIG = {
     correct: "img/celebrando.png",
     wrong: ["img/enfadada1.png", "img/enfadada2.png", "img/llorando.png"], // sube el drama con cada fallo en la misma pregunta
     victory: "img/victoria.png",
-    extra: "img/picara.png",
+    extra: "img/pensando1.png", // avatar de la pregunta extra (pensativa)
   },
 
   // ---- Pantalla de inicio ----
@@ -74,13 +74,13 @@ const CONFIG = {
       label: "Premio extra",
       title: "🎁 PREMIO EXTRA",
       text: "Has elegido el premio extra: cena donde tú quieras y un regalo sorpresa. ¡Cobra cuando quieras!",
-      img: "img/picara.png",
+      img: "img/avaricia.png",
     },
     optionB: {
       label: "Final feliz",
       title: "💖 FINAL FELIZ",
       text: "Has elegido el final feliz: abrazos, pastel y una noche para recordar. ¡Te quiero!",
-      img: "img/tarta.png",
+      img: "img/sensual.png",
     },
   },
 };
