@@ -30,8 +30,8 @@ const CONFIG = {
       { t: "flame", x: 53.5, y: 79 },   // vela del 7
     ],
     "img/enfadada2.png": [
-      { t: "eye", x: 40.2, y: 36.6 },    // ojo izquierdo
-      { t: "eye", x: 58.2, y: 36.6 },    // ojo derecho
+      { t: "eye", x: 41.2, y: 34.4 },    // ojo izquierdo
+      { t: "eye", x: 57.2, y: 34.4 },    // ojo derecho
     ],
     "img/pensando1.png": [
       { t: "q", x: 72, y: 22, d: 0 },
