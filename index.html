@@ -1,94 +1,40 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>37 Aniversari Quest</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>37 Aniversari Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="rain-container" class="rain-container hidden"></div>
+  <div id="confetti"></div>
+  <div id="rain"></div>
 
-    <div class="game-container">
-        <!-- Barra superior de vidas (oculta en portada y bienvenida) -->
-        <header id="hud" class="hud hidden">
-            <div class="level-indicator" id="level-indicator">PREGUNTA 1</div>
-            <div class="hearts-container" id="hearts-container">
-                <span class="heart" id="heart-1">❤️</span>
-                <span class="heart" id="heart-2">❤️</span>
-                <span class="heart" id="heart-3">❤️</span>
-            </div>
-        </header>
-
-        <!-- Pantalla 1: Portada con logo -->
-        <section id="title-screen" class="screen active">
-            <div class="logo-wrapper">
-                <img src="img/logo_aniversari.png" alt="37 Aniversari Quest" class="title-logo">
-            </div>
-            <p class="subtitle">¡Selecciona el modo de dificultad!</p>
-            <div class="difficulty-buttons">
-                <button class="pixel-btn easy-btn" onclick="startIntro('easy')">MODO FÁCIL</button>
-                <button class="pixel-btn hard-btn" onclick="startIntro('hard')">MODO DIFÍCIL</button>
-            </div>
-        </section>
-
-        <!-- Pantalla 2: Bienvenida con tarta -->
-        <section id="intro-screen" class="screen hidden">
-            <div class="character-box">
-                <img src="img/tarta.png" alt="Tarta de aniversario" class="scene-img">
-            </div>
-            <div class="dialog-box">
-                <p id="intro-text">¡Feliz 37 aniversario! ¿Estás lista para superar esta aventura y demostrar cuánto nos conocemos?</p>
-                <button class="pixel-btn next-btn" onclick="startQuiz()">¡EMPEZAR AVENTURA!</button>
-            </div>
-        </section>
-
-        <!-- Pantalla 3: Preguntas -->
-        <section id="quiz-screen" class="screen hidden">
-            <div class="character-box">
-                <img id="quiz-img" src="img/pensando1.png" alt="Escena" class="scene-img">
-            </div>
-            <div class="dialog-box">
-                <p id="question-text"></p>
-                <div id="options-container" class="options-grid"></div>
-                <div id="feedback-area" class="feedback-area hidden">
-                    <p id="feedback-text"></p>
-                    <div class="feedback-actions">
-                        <button id="kiss-btn" class="pixel-btn kiss-btn hidden" onclick="useKiss()">Dar un beso 😘</button>
-                        <button id="next-question-btn" class="pixel-btn next-btn" onclick="nextQuestion()">Siguiente</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Pantalla 4: Victoria -->
-        <section id="victory-screen" class="screen hidden">
-            <div class="character-box">
-                <img src="img/tarta.png" alt="Victoria" class="scene-img">
-            </div>
-            <div class="dialog-box">
-                <h2>¡MISIÓN CUMPLIDA! 🎉</h2>
-                <p>¡Has superado el 37 Aniversari Quest! Te mereces un gran premio y muchos besos.</p>
-                <button class="pixel-btn next-btn" onclick="resetGame()">Jugar otra vez</button>
-            </div>
-        </section>
-
-        <!-- Pantalla 5: Game Over -->
-        <section id="gameover-screen" class="screen hidden">
-            <div class="character-box">
-                <img src="img/llorando.png" alt="Game Over" class="scene-img">
-            </div>
-            <div class="dialog-box gameover-box">
-                <h2>GAME OVER 💔</h2>
-                <p>¡Te has quedado sin corazones!</p>
-                <button class="pixel-btn restart-btn" onclick="resetGame()">Empezar de nuevo</button>
-            </div>
-        </section>
+  <main id="game">
+    <div id="hud" hidden>
+      <span id="hudMode"></span>
+      <span id="hearts"></span>
     </div>
 
-    <script src="script.js"></script>
+    <div id="stage">
+      <div id="avatarWrap">
+        <img id="avatar" src="img/logo_aniversari.png" alt="Avatar">
+        <div id="fx"></div>
+      </div>
+    </div>
+
+    <section id="dialog" class="box">
+      <div id="speaker"></div>
+      <p id="text"></p>
+      <span id="more" hidden>▼</span>
+    </section>
+
+    <section id="actions"></section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>

@@ -18,6 +18,12 @@ body {
     linear-gradient(180deg, var(--sky1), var(--sky2));
   display: flex;
   justify-content: center;
+  transition: filter 0.6s ease;
+}
+body.rain-mode {
+  background:
+    linear-gradient(45deg, rgba(255,255,255,.08) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.08) 75%) 0 0 / 24px 24px,
+    linear-gradient(180deg, #4b5d78, #2b3547);
 }
 #game {
   width: 100%;
@@ -27,6 +33,36 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Barra superior de vidas */
+#hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  padding: 8px 10px;
+  box-shadow: 4px 4px 0 0 var(--ink);
+  font-size: 9px;
+}
+#hud[hidden] { display: none; }
+#hearts {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+}
+.heart {
+  color: #ff3b6b;
+  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.heart.lost {
+  color: #b8b2c4;
+  opacity: 0.45;
+  transform: scale(0.85);
 }
 
 /* Avatar */
@@ -39,6 +75,9 @@ body {
   overflow: hidden;
   container-type: size; /* permite usar cqh/cqw en el avatar */
 }
+#stage.title-stage {
+  align-items: center;
+}
 /* El contenedor se ajusta exactamente al tamaño de la imagen, así los % de los efectos
    (llamas, ojos de fuego, interrogaciones) siempre caen en el mismo punto del dibujo. */
 #avatarWrap { position: relative; display: flex; line-height: 0; opacity: 0; }
@@ -48,6 +87,16 @@ body {
   max-height: 100cqh;
   max-width: 88cqw;
   image-rendering: pixelated;
+}
+#avatar.logo-img {
+  max-height: 85cqh;
+  max-width: 94cqw;
+  filter: drop-shadow(4px 4px 0 rgba(58, 42, 92, 0.35));
+  animation: floatLogo 2.4s ease-in-out infinite;
+}
+@keyframes floatLogo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 #fx { position: absolute; inset: 0; pointer-events: none; }
 @keyframes slideIn {
@@ -105,22 +154,34 @@ body {
 @keyframes wiggle { 50% { transform: translateY(-3px); } }
 
 /* Confeti */
-#confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
 #confetti i {
   position: absolute; top: -12px; width: 8px; height: 8px;
   animation: fall linear forwards;
 }
 @keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(540deg); } }
 
+/* Lluvia Game Over */
+#rain { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+#rain i {
+  position: absolute;
+  top: -20px;
+  width: 3px;
+  height: 14px;
+  background: rgba(189, 231, 255, 0.75);
+  animation: rainFall linear infinite;
+}
+@keyframes rainFall {
+  to { transform: translateY(105vh); }
+}
+
 @media (min-height: 760px) { #text { font-size: 12px; } .btn { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .btn.big { animation: none; }
-  #confetti { display: none; }
+  .btn, .btn.big, #avatar.logo-img { animation: none; }
+  #confetti, #rain { display: none; }
 }
 
 /* ---------- Efectos sobre los avatares ---------- */
-/* Llama de vela / ojo de fuego en forma de llama pixelada (rejilla de 8x12 "píxeles").
-   El span lleva el brillo (drop-shadow sigue la silueta) y los ::before/::after la forma. */
 .fx-flame {
   --outer: #ff9a1f;
   --core: #fff3a8;
@@ -145,7 +206,6 @@ body {
   clip-path: polygon(50% 41.7%, 62.5% 41.7%, 62.5% 58.3%, 75% 58.3%, 75% 83.3%, 62.5% 83.3%, 62.5% 91.7%,
     37.5% 91.7%, 37.5% 83.3%, 25% 83.3%, 25% 66.7%, 37.5% 66.7%, 37.5% 50%, 50% 50%);
 }
-/* Ojos de fuego: más rojizos, algo más grandes y rápidos */
 .fx-flame.eye {
   --outer: #ff4a1a;
   --core: #ffd23f;
