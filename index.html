@@ -1,70 +1,94 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>37 Aniversari Quest</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>37 Aniversari Quest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Efectos de fondo (confeti y lluvia) -->
-  <div id="confetti" class="fx-layer"></div>
-  <div id="rain" class="fx-layer hidden"></div>
+    <div id="rain-container" class="rain-container hidden"></div>
 
-  <!-- Barra superior de vidas (oculta hasta la Pregunta 1) -->
-  <header id="hud" class="hud hidden">
-    <div id="modeBadge" class="mode-badge">MODO FÁCIL</div>
-    <div id="hearts" class="hearts" aria-label="Vidas">
-      <span class="heart" data-index="0">❤️</span>
-      <span class="heart" data-index="1">❤️</span>
-      <span class="heart" data-index="2">❤️</span>
+    <div class="game-container">
+        <!-- Barra superior de vidas (oculta en portada y bienvenida) -->
+        <header id="hud" class="hud hidden">
+            <div class="level-indicator" id="level-indicator">PREGUNTA 1</div>
+            <div class="hearts-container" id="hearts-container">
+                <span class="heart" id="heart-1">❤️</span>
+                <span class="heart" id="heart-2">❤️</span>
+                <span class="heart" id="heart-3">❤️</span>
+            </div>
+        </header>
+
+        <!-- Pantalla 1: Portada con logo -->
+        <section id="title-screen" class="screen active">
+            <div class="logo-wrapper">
+                <img src="img/logo_aniversari.png" alt="37 Aniversari Quest" class="title-logo">
+            </div>
+            <p class="subtitle">¡Selecciona el modo de dificultad!</p>
+            <div class="difficulty-buttons">
+                <button class="pixel-btn easy-btn" onclick="startIntro('easy')">MODO FÁCIL</button>
+                <button class="pixel-btn hard-btn" onclick="startIntro('hard')">MODO DIFÍCIL</button>
+            </div>
+        </section>
+
+        <!-- Pantalla 2: Bienvenida con tarta -->
+        <section id="intro-screen" class="screen hidden">
+            <div class="character-box">
+                <img src="img/tarta.png" alt="Tarta de aniversario" class="scene-img">
+            </div>
+            <div class="dialog-box">
+                <p id="intro-text">¡Feliz 37 aniversario! ¿Estás lista para superar esta aventura y demostrar cuánto nos conocemos?</p>
+                <button class="pixel-btn next-btn" onclick="startQuiz()">¡EMPEZAR AVENTURA!</button>
+            </div>
+        </section>
+
+        <!-- Pantalla 3: Preguntas -->
+        <section id="quiz-screen" class="screen hidden">
+            <div class="character-box">
+                <img id="quiz-img" src="img/pensando1.png" alt="Escena" class="scene-img">
+            </div>
+            <div class="dialog-box">
+                <p id="question-text"></p>
+                <div id="options-container" class="options-grid"></div>
+                <div id="feedback-area" class="feedback-area hidden">
+                    <p id="feedback-text"></p>
+                    <div class="feedback-actions">
+                        <button id="kiss-btn" class="pixel-btn kiss-btn hidden" onclick="useKiss()">Dar un beso 😘</button>
+                        <button id="next-question-btn" class="pixel-btn next-btn" onclick="nextQuestion()">Siguiente</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pantalla 4: Victoria -->
+        <section id="victory-screen" class="screen hidden">
+            <div class="character-box">
+                <img src="img/tarta.png" alt="Victoria" class="scene-img">
+            </div>
+            <div class="dialog-box">
+                <h2>¡MISIÓN CUMPLIDA! 🎉</h2>
+                <p>¡Has superado el 37 Aniversari Quest! Te mereces un gran premio y muchos besos.</p>
+                <button class="pixel-btn next-btn" onclick="resetGame()">Jugar otra vez</button>
+            </div>
+        </section>
+
+        <!-- Pantalla 5: Game Over -->
+        <section id="gameover-screen" class="screen hidden">
+            <div class="character-box">
+                <img src="img/llorando.png" alt="Game Over" class="scene-img">
+            </div>
+            <div class="dialog-box gameover-box">
+                <h2>GAME OVER 💔</h2>
+                <p>¡Te has quedado sin corazones!</p>
+                <button class="pixel-btn restart-btn" onclick="resetGame()">Empezar de nuevo</button>
+            </div>
+        </section>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- PANTALLA 0: PORTADA / TITLE SCREEN -->
-    <section id="titleScreen" class="title-screen">
-      <div class="logo-card">
-        <div class="logo-stars">✨ ⭐ ✨</div>
-        <div class="logo-number">37</div>
-        <h1 class="logo-main">ANIVERSARI</h1>
-        <div class="logo-sub">QUEST</div>
-      </div>
-
-      <p class="title-prompt">SELECCIONA EL MODO DE JUEGO</p>
-
-      <div class="mode-buttons">
-        <button id="btnEasy" class="btn pixel-btn easy">
-          💖 MODO FÁCIL
-          <span class="btn-desc">Con botón de "Dar un beso" para recuperar vida</span>
-        </button>
-        <button id="btnHard" class="btn pixel-btn hard">
-          🔥 MODO DIFÍCIL
-          <span class="btn-desc">Sin sobornos. Si fallas, pierdes corazón</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- PANTALLA PRINCIPAL DEL JUEGO -->
-    <section id="gameScreen" class="game-screen hidden">
-      <div id="avatarWrap" class="avatar-wrap">
-        <img id="avatar" src="img/tarta.png" alt="Avatar" />
-        <div id="fx" class="avatar-fx"></div>
-      </div>
-
-      <div id="dialog" class="dialog-box">
-        <div id="speaker" class="speaker-tag">Cumpleañera</div>
-        <p id="text" class="dialog-text"></p>
-        <div id="more" class="more-indicator" hidden>▼</div>
-      </div>
-
-      <div id="actions" class="actions"></div>
-    </section>
-  </main>
-
-  <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
