@@ -46,7 +46,7 @@ const CONFIG = {
   },
 
   // ---- Pantalla de título / Selección de dificultad ----
-  titleText: "¡Bienvenido a 37 Aniversari Quest!\nElige el modo de dificultad para empezar:",
+  titleText: "¡Bienvenida a 37 Aniversari Quest!\nElige el modo de dificultad para empezar:",
   easyButton: "Modo Fácil (con beso)",
   hardButton: "Modo Difícil (sin piedad)",
 
