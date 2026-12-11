@@ -8,20 +8,21 @@ const CONFIG = {
   // Nombre que aparece en la cajita de quien habla
   speaker: "Cumpleañera",
 
+  // Vidas máximas
+  maxLives: 3,
+
   // Imágenes (carpeta img/)
   img: {
     start: "img/tarta.png",
     thinking: ["img/pensando1.png", "img/pensando2.png"], // alternan
     correct: "img/celebrando.png",
-    wrong: ["img/enfadada1.png", "img/enfadada2.png", "img/llorando.png"], // sube el drama con cada fallo en la misma pregunta
+    wrong: ["img/enfadada1.png", "img/enfadada2.png", "img/llorando.png"],
+    gameOver: "img/llorando.png",
     victory: "img/victoria.png",
     extra: "img/picara.png", // avatar de la pregunta extra
   },
 
   // Efectos animados sobre cada imagen. x / y = posición en % de la imagen (0-100).
-  // "flame" = llama de vela | "eye" = ojo de fuego | "q" = interrogación flotante
-  // Truco para ajustar posiciones: abre la web con #debug al final de la URL
-  // (…/37birthday/#debug) y toca la imagen: arriba verás las coordenadas exactas.
   fx: {
     "img/tarta.png": [
       { t: "flame", x: 44,   y: 79 },   // vela del 3
@@ -48,44 +49,51 @@ const CONFIG = {
   startButton: "Empezar el reto",
 
   // ---- Preguntas ----
-  // options: 3 opciones | correct: posición de la correcta (0, 1 o 2)
-  // win: mensaje al acertar | lose: queja al fallar
   questions: [
     {
-      q: "Pregunta 1: ¿Dónde fue nuestra primera cita?",
-      options: ["En el cine", "En una cafetería", "En la playa"],
-      correct: 1,
+      q: "Pregunta 1: ¿Cuándo fue nuestro primer beso?",
+      options: ["Junio 2018", "Julio 2018", "Junio 2019"],
+      correct: 0,
       win: "¡Correcto! Qué buena memoria tienes. ¡Punto para ti!",
       lose: "¡¿Cómo que no?! ¡Eso no es lo que pasó! Piénsalo mejor...",
     },
     {
-      q: "Pregunta 2: ¿Cuál es mi comida favorita?",
-      options: ["Pizza", "Sushi", "Tortilla de patatas"],
-      correct: 0,
+      q: "Pregunta 2: ¿Cuál es la primera canción de nuestra lista de música?",
+      options: [
+        '"Young & Unafraid" de The Moth & The Flame',
+        '"To My Love" de Bomba Estéreo',
+        '"What Went Down" de Foals',
+      ],
+      correct: 2,
       win: "¡Eso es! Me conoces demasiado bien.",
       lose: "¡Uf! Esa respuesta me ha dolido en el alma...",
     },
     {
-      q: "Pregunta 3: ¿Qué día nos conocimos?",
-      options: ["14 de febrero", "3 de mayo", "21 de septiembre"],
-      correct: 2,
+      q: "Pregunta 3: ¿Cuál es mi pizza favorita?",
+      options: ["Pizza 4 Quesos", "Pizza Diavola", "Pizza de Trufa"],
+      correct: 1,
       win: "¡Enhorabuena! Última prueba superada. ¡Eres una crack!",
       lose: "¡Noooo! Hay cosas que no se olvidan... ¡Venga!",
     },
   ],
 
-  // ---- Botón "Dar un beso" (tras fallar) ----
+  // ---- Botón "Dar un beso" (solo en Modo Fácil tras fallar) ----
   kiss: {
-    message: "¡Trato hecho! Soborno aceptado... 😘\nEsta vez te lo perdono.",
-    // "advance" = te deja pasar a la siguiente pregunta (cuenta como superada)
-    // "retry"   = solo te deja volver a intentar la misma pregunta
+    message: "¡Trato hecho! Soborno aceptado... 😘\nEsta vez te lo perdono y recuperas tu corazón.",
     behavior: "advance",
     advanceButton: "Siguiente",
     retryButton: "Volver a intentarlo",
   },
   retryButton: "Volver a intentarlo",
-  kissButton: "Dar un beso",
+  kissButton: "Dar un beso 😘",
   nextButton: "Siguiente",
+
+  // ---- Game Over (0 corazones) ----
+  gameOver: {
+    speaker: "GAME OVER 💔",
+    message: "Te has quedado sin corazones... 😢\nParece que hoy tocará repasar nuestra historia bajo la lluvia.",
+    restartButton: "Empezar de nuevo",
+  },
 
   // ---- Victoria ----
   victory: "¡LO LOGRASTE! 🎉\nHas superado todas las pruebas. Eres oficialmente la mejor del mundo.",
@@ -94,7 +102,6 @@ const CONFIG = {
   // ---- Pregunta extra ----
   extra: {
     question: "Pregunta extra...\n¿Qué prefieres para terminar la noche?",
-    // Cada final: label del botón, título, texto de la tarjeta final e imagen
     optionA: {
       label: "Premio extra",
       title: "🎁 PREMIO EXTRA",
@@ -104,33 +111,58 @@ const CONFIG = {
     optionB: {
       label: "Final feliz",
       title: "💖 FINAL FELIZ",
-      text: "Has elegido el final feliz: abrazos, pastel y una noche para recordar. ¡Te quiero!",
+      text: "Has elegido el final feliz: abrazos y unos cuantos orgasmos para recordar. ¡Te quiero!",
       img: "img/sensual.png",
     },
   },
 };
 
 /* =====================================================================
-   ⚙️  MOTOR DEL JUEGO (no hace falta tocar)
+   ⚙️  MOTOR DEL JUEGO
    ===================================================================== */
 const $ = (id) => document.getElementById(id);
-const els = { wrap: $("avatarWrap"), fx: $("fx"), avatar: $("avatar"), text: $("text"), speaker: $("speaker"), actions: $("actions"), more: $("more") };
+const els = {
+  titleScreen: $("titleScreen"),
+  gameScreen: $("gameScreen"),
+  hud: $("hud"),
+  modeBadge: $("modeBadge"),
+  hearts: document.querySelectorAll(".heart"),
+  rain: $("rain"),
+  wrap: $("avatarWrap"),
+  fx: $("fx"),
+  avatar: $("avatar"),
+  text: $("text"),
+  speaker: $("speaker"),
+  actions: $("actions"),
+  more: $("more"),
+};
 
 els.avatar.onerror = () => {
   console.warn("No se encuentra la imagen:", els.avatar.src);
   els.avatar.alt = "Falta: " + els.avatar.getAttribute("src");
 };
 
-let token = 0;          // invalida escrituras antiguas
-let skipFn = null;      // permite saltar la animación al tocar el diálogo
+let token = 0;
+let skipFn = null;
 let thinkCount = 0;
-let current = 0;        // pregunta actual
-let fails = 0;          // fallos en la pregunta actual
+let current = 0;
+let fails = 0;
+let lives = CONFIG.maxLives;
+let difficulty = "easy"; // "easy" | "hard"
 
-// Precarga y decodificación en memoria para evitar el retraso al cambiar de imagen
+// Precarga de imágenes
 const imgCache = new Map();
-const allImgs = [CONFIG.img.start, ...CONFIG.img.thinking, CONFIG.img.correct, ...CONFIG.img.wrong,
-  CONFIG.img.victory, CONFIG.img.extra, CONFIG.extra.optionA.img, CONFIG.extra.optionB.img];
+const allImgs = [
+  CONFIG.img.start,
+  ...CONFIG.img.thinking,
+  CONFIG.img.correct,
+  ...CONFIG.img.wrong,
+  CONFIG.img.gameOver,
+  CONFIG.img.victory,
+  CONFIG.img.extra,
+  CONFIG.extra.optionA.img,
+  CONFIG.extra.optionB.img,
+];
 
 allImgs.forEach((src) => {
   const img = new Image();
@@ -139,7 +171,37 @@ allImgs.forEach((src) => {
   if (img.decode) img.decode().catch(() => {});
 });
 
-// Reserva el alto final de la caja de texto antes de animar para que el avatar no cambie de tamaño
+/* ---------------- Gestión de Vidas y Efectos ---------------- */
+function renderHearts(animateIndex = -1) {
+  els.hearts.forEach((heartEl, idx) => {
+    const isLost = idx >= lives;
+    heartEl.classList.toggle("lost", isLost);
+    heartEl.textContent = isLost ? "🖤" : "❤️";
+    if (idx === animateIndex) {
+      heartEl.classList.remove("shake");
+      void heartEl.offsetWidth;
+      heartEl.classList.add("shake");
+    }
+  });
+}
+
+function setRain(active) {
+  document.body.classList.toggle("rain-mode", active);
+  els.rain.innerHTML = "";
+  els.rain.classList.toggle("hidden", !active);
+  if (!active) return;
+
+  for (let i = 0; i < 65; i++) {
+    const drop = document.createElement("span");
+    drop.className = "rain-drop";
+    drop.style.left = Math.random() * 100 + "%";
+    drop.style.animationDuration = (0.65 + Math.random() * 0.55) + "s";
+    drop.style.animationDelay = (Math.random() * 1.5) + "s";
+    els.rain.appendChild(drop);
+  }
+}
+
+/* ---------------- Utilidades de UI ---------------- */
 function reserveBoxHeight(text) {
   const box = $("dialog");
   box.style.minHeight = "";
@@ -150,7 +212,6 @@ function reserveBoxHeight(text) {
   box.style.minHeight = targetHeight + "px";
 }
 
-// Avatar con cambio instantáneo (sin flash de la imagen anterior) + slide-in
 function setAvatar(src) {
   els.wrap.classList.remove("slide");
   els.wrap.style.opacity = "0";
@@ -194,17 +255,14 @@ function buildFx(src) {
   });
 }
 
-// Modo calibración: añade #debug a la URL y toca la imagen para ver sus coordenadas en %
 els.wrap.addEventListener("click", (e) => {
   if (location.hash !== "#debug") return;
   const r = els.avatar.getBoundingClientRect();
   const x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
   const y = ((e.clientY - r.top) / r.height * 100).toFixed(1);
   els.speaker.textContent = `x: ${x}  y: ${y}`;
-  console.log(`{ x: ${x}, y: ${y} }`);
 });
 
-// Máquina de escribir; devuelve true al terminar, false si fue cancelada
 function typeText(text) {
   const my = ++token;
   els.text.textContent = "";
@@ -218,14 +276,14 @@ function typeText(text) {
     }, CONFIG.typeSpeed);
     skipFn = () => {
       if (my !== token) return;
-      clearInterval(iv); skipFn = null;
+      clearInterval(iv);
+      skipFn = null;
       els.text.textContent = text;
       resolve(true);
     };
   });
 }
 
-// Muestra un texto y, al terminar de escribirlo, los botones
 async function say(text, buttons = [], { who = CONFIG.speaker, big = false } = {}) {
   els.actions.innerHTML = "";
   els.speaker.textContent = who;
@@ -244,7 +302,6 @@ async function say(text, buttons = [], { who = CONFIG.speaker, big = false } = {
 
 $("dialog").addEventListener("click", () => skipFn && skipFn());
 
-// Confeti
 function confetti(n = 70) {
   const box = $("confetti");
   const colors = ["#ff8fc1", "#ffe27a", "#8ff0c4", "#c9b6ff", "#7fd0ff"];
@@ -261,19 +318,47 @@ function confetti(n = 70) {
 }
 
 /* ---------------- Pantallas ---------------- */
-function showStart() {
+function showTitleScreen() {
+  setRain(false);
+  els.hud.classList.add("hidden");
+  els.gameScreen.classList.add("hidden");
+  els.titleScreen.classList.remove("hidden");
+}
+
+function selectMode(mode) {
+  difficulty = mode;
+  lives = CONFIG.maxLives;
   current = 0;
   fails = 0;
+  renderHearts();
+
+  els.modeBadge.textContent = mode === "easy" ? "💖 MODO FÁCIL" : "🔥 MODO DIFÍCIL";
+  els.titleScreen.classList.add("hidden");
+  els.gameScreen.classList.remove("hidden");
+  // Los corazones siguen ocultos en la pantalla de bienvenida
+  els.hud.classList.add("hidden");
+
+  showStart();
+}
+
+function showStart() {
   say(CONFIG.welcome, [{ label: CONFIG.startButton, onClick: showQuestion }]);
   setAvatar(CONFIG.img.start);
 }
 
 function showQuestion() {
+  // Mostrar los corazones a partir de la primera pregunta
+  els.hud.classList.remove("hidden");
+
   const q = CONFIG.questions[current];
-  say(q.q, q.options.map((opt, idx) => ({
-    label: opt,
-    onClick: () => (idx === q.correct ? showCorrect() : showWrong()),
-  })), { who: `Prueba ${current + 1}/${CONFIG.questions.length}` });
+  say(
+    q.q,
+    q.options.map((opt, idx) => ({
+      label: opt,
+      onClick: () => (idx === q.correct ? showCorrect() : showWrong()),
+    })),
+    { who: `Prueba ${current + 1}/${CONFIG.questions.length}` }
+  );
   setAvatar(CONFIG.img.thinking[thinkCount++ % CONFIG.img.thinking.length]);
 }
 
@@ -285,21 +370,52 @@ function showCorrect() {
 
 function showWrong() {
   confetti(0);
-  say(CONFIG.questions[current].lose, [
-    { label: CONFIG.retryButton, onClick: showQuestion },
-    { label: CONFIG.kissButton, onClick: showKiss },
-  ], { who: "¡Fallo!" });
+  lives = Math.max(0, lives - 1);
+  renderHearts(lives);
+
+  // Si se queda sin corazones -> Game Over
+  if (lives <= 0) {
+    showGameOver();
+    return;
+  }
+
+  const buttons = [{ label: CONFIG.retryButton, onClick: showQuestion }];
+  if (difficulty === "easy") {
+    buttons.push({ label: CONFIG.kissButton, onClick: showKiss });
+  }
+
+  say(CONFIG.questions[current].lose, buttons, { who: "¡Fallo!" });
   setAvatar(CONFIG.img.wrong[Math.min(fails++, CONFIG.img.wrong.length - 1)]);
 }
 
 function showKiss() {
   confetti(70);
+  // Recupera el corazón perdido
+  lives = Math.min(CONFIG.maxLives, lives + 1);
+  renderHearts(lives - 1);
+
   const k = CONFIG.kiss;
   const advance = k.behavior === "advance";
-  say(k.message, [advance
-    ? { label: k.advanceButton, onClick: nextStep }
-    : { label: k.retryButton, onClick: showQuestion }], { who: "Soborno" });
+  say(
+    k.message,
+    [
+      advance
+        ? { label: k.advanceButton, onClick: nextStep }
+        : { label: k.retryButton, onClick: showQuestion },
+    ],
+    { who: "Soborno" }
+  );
   setAvatar(CONFIG.img.correct);
+}
+
+function showGameOver() {
+  setRain(true);
+  say(
+    CONFIG.gameOver.message,
+    [{ label: CONFIG.gameOver.restartButton, onClick: showTitleScreen }],
+    { who: CONFIG.gameOver.speaker, big: true }
+  );
+  setAvatar(CONFIG.img.gameOver);
 }
 
 function nextStep() {
@@ -316,10 +432,14 @@ function showVictory() {
 
 function showExtra() {
   const e = CONFIG.extra;
-  say(e.question, [
-    { label: e.optionA.label, onClick: () => showEnding(e.optionA) },
-    { label: e.optionB.label, onClick: () => showEnding(e.optionB) },
-  ], { who: "???" });
+  say(
+    e.question,
+    [
+      { label: e.optionA.label, onClick: () => showEnding(e.optionA) },
+      { label: e.optionB.label, onClick: () => showEnding(e.optionB) },
+    ],
+    { who: "???" }
+  );
   setAvatar(CONFIG.img.extra);
 }
 
@@ -329,4 +449,8 @@ function showEnding(end) {
   setAvatar(end.img);
 }
 
-showStart();
+// Eventos de la pantalla de inicio
+$("btnEasy").addEventListener("click", () => selectMode("easy"));
+$("btnHard").addEventListener("click", () => selectMode("hard"));
+
+showTitleScreen();

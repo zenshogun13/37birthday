@@ -1,30 +1,70 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Quiz de cumpleaños</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>37 Aniversari Quest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main id="game">
-    <section id="stage">
-      <div id="avatarWrap">
-        <img id="avatar" alt="" draggable="false">
-        <div id="fx"></div>
+  <!-- Efectos de fondo (confeti y lluvia) -->
+  <div id="confetti" class="fx-layer"></div>
+  <div id="rain" class="fx-layer hidden"></div>
+
+  <!-- Barra superior de vidas (oculta hasta la Pregunta 1) -->
+  <header id="hud" class="hud hidden">
+    <div id="modeBadge" class="mode-badge">MODO FÁCIL</div>
+    <div id="hearts" class="hearts" aria-label="Vidas">
+      <span class="heart" data-index="0">❤️</span>
+      <span class="heart" data-index="1">❤️</span>
+      <span class="heart" data-index="2">❤️</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PANTALLA 0: PORTADA / TITLE SCREEN -->
+    <section id="titleScreen" class="title-screen">
+      <div class="logo-card">
+        <div class="logo-stars">✨ ⭐ ✨</div>
+        <div class="logo-number">37</div>
+        <h1 class="logo-main">ANIVERSARI</h1>
+        <div class="logo-sub">QUEST</div>
+      </div>
+
+      <p class="title-prompt">SELECCIONA EL MODO DE JUEGO</p>
+
+      <div class="mode-buttons">
+        <button id="btnEasy" class="btn pixel-btn easy">
+          💖 MODO FÁCIL
+          <span class="btn-desc">Con botón de "Dar un beso" para recuperar vida</span>
+        </button>
+        <button id="btnHard" class="btn pixel-btn hard">
+          🔥 MODO DIFÍCIL
+          <span class="btn-desc">Sin sobornos. Si fallas, pierdes corazón</span>
+        </button>
       </div>
     </section>
-    <section id="dialog" class="box" aria-live="polite">
-      <div id="speaker"></div>
-      <p id="text"></p>
-      <span id="more" hidden>▼</span>
+
+    <!-- PANTALLA PRINCIPAL DEL JUEGO -->
+    <section id="gameScreen" class="game-screen hidden">
+      <div id="avatarWrap" class="avatar-wrap">
+        <img id="avatar" src="img/tarta.png" alt="Avatar" />
+        <div id="fx" class="avatar-fx"></div>
+      </div>
+
+      <div id="dialog" class="dialog-box">
+        <div id="speaker" class="speaker-tag">Cumpleañera</div>
+        <p id="text" class="dialog-text"></p>
+        <div id="more" class="more-indicator" hidden>▼</div>
+      </div>
+
+      <div id="actions" class="actions"></div>
     </section>
-    <section id="actions"></section>
   </main>
-  <div id="confetti" aria-hidden="true"></div>
-  <script src="script.js?v=4"></script>
+
+  <script src="script.js"></script>
 </body>
 </html>

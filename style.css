@@ -1,192 +1,426 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 :root {
-  --ink: #3a2a5c;
-  --paper: #fff8e6;
-  --sky1: #bde7ff;
-  --sky2: #ffd3ea;
-  --pink: #ff8fc1;
-  --mint: #8ff0c4;
-  --sun: #ffe27a;
-  --lilac: #c9b6ff;
+  --bg-top: #1c1326;
+  --bg-bottom: #2f1b41;
+  --card-bg: #241734;
+  --border-light: #ff8fc1;
+  --border-dark: #6f3564;
+  --accent-gold: #ffe27a;
+  --accent-pink: #ff6eb4;
+  --accent-cyan: #7fd0ff;
+  --text-main: #fff8fc;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; }
+
 body {
-  font-family: "Press Start 2P", "Courier New", monospace;
-  color: var(--ink);
-  background:
-    linear-gradient(45deg, rgba(255,255,255,.25) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.25) 75%) 0 0 / 24px 24px,
-    linear-gradient(180deg, var(--sky1), var(--sky2));
-  display: flex;
-  justify-content: center;
-}
-#game {
-  width: 100%;
-  max-width: 430px;
-  height: 100dvh;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--text-main);
+  font-family: 'Nunito', sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-/* Avatar */
-#stage {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  overflow: hidden;
-  container-type: size; /* permite usar cqh/cqw en el avatar */
-}
-/* El contenedor se ajusta exactamente al tamaño de la imagen, así los % de los efectos
-   (llamas, ojos de fuego, interrogaciones) siempre caen en el mismo punto del dibujo. */
-#avatarWrap { position: relative; display: flex; line-height: 0; opacity: 0; }
-#avatarWrap.slide { animation: slideIn 350ms ease-out forwards; }
-#avatar {
-  display: block;
-  max-height: 100cqh;
-  max-width: 88cqw;
-  image-rendering: pixelated;
-}
-#fx { position: absolute; inset: 0; pointer-events: none; }
-@keyframes slideIn {
-  from { transform: translateX(-70px); opacity: 0; }
-  to   { transform: translateX(0);     opacity: 1; }
-}
-
-/* Cuadro de diálogo RPG */
-.box {
+  overflow-x: hidden;
   position: relative;
-  background: var(--paper);
-  border: 4px solid var(--ink);
-  padding: 16px 14px 18px;
-  box-shadow:
-    inset 0 0 0 3px var(--paper),
-    inset 0 0 0 6px var(--lilac),
-    4px 4px 0 0 var(--ink);
-  min-height: 128px;
+  padding: 16px;
 }
-#speaker {
+
+body.rain-mode {
+  background: linear-gradient(180deg, #0d1321 0%, #1d2d44 100%);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Capas de efectos */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+/* HUD Superior */
+.hud {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 480px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(24, 15, 36, 0.9);
+  border: 3px solid var(--border-light);
+  box-shadow: 0 4px 0 var(--border-dark);
+  border-radius: 12px;
+  padding: 8px 14px;
+  z-index: 40;
+}
+
+.mode-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.62rem;
+  color: var(--accent-gold);
+  letter-spacing: 0.5px;
+}
+
+.hearts {
+  display: flex;
+  gap: 6px;
+  font-size: 1.35rem;
+}
+
+.heart {
   display: inline-block;
-  background: var(--pink);
-  border: 3px solid var(--ink);
-  padding: 5px 8px;
-  font-size: 9px;
-  margin: -30px 0 10px -4px;
+  transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
 }
-#speaker:empty { display: none; }
-#text { margin: 0; font-size: 11px; line-height: 1.8; white-space: pre-line; }
-#text.title { font-size: 13px; }
-#more { position: absolute; right: 12px; bottom: 8px; font-size: 10px; animation: blink .7s steps(2) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
 
-/* Botones */
-#actions { display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
-.btn {
-  font-family: inherit;
-  font-size: 10px;
-  line-height: 1.6;
-  color: var(--ink);
-  background: var(--sun);
-  border: 4px solid var(--ink);
-  padding: 12px 10px;
-  text-align: left;
+.heart.lost {
+  filter: grayscale(100%) brightness(0.45);
+  opacity: 0.55;
+  transform: scale(0.85);
+}
+
+.heart.shake {
+  animation: heartShake 0.45s ease;
+}
+
+@keyframes heartShake {
+  0%, 100% { transform: translateX(0) scale(1); }
+  25% { transform: translateX(-6px) scale(1.2); }
+  50% { transform: translateX(6px) scale(0.9); }
+  75% { transform: translateX(-4px) scale(1.1); }
+}
+
+/* Contenedor principal */
+.container {
+  width: min(100%, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+/* ================= PORTADA PIXEL ART ================= */
+.title-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+  animation: fadeIn 0.5s ease;
+}
+
+.logo-card {
+  width: 100%;
+  background: #1a1026;
+  border: 4px solid var(--accent-gold);
+  box-shadow:
+    0 0 0 4px #6d3b7d,
+    0 10px 25px rgba(0, 0, 0, 0.55),
+    inset 0 0 24px rgba(255, 143, 193, 0.2);
+  border-radius: 16px;
+  padding: 26px 16px;
+  position: relative;
+  animation: floatLogo 3s ease-in-out infinite;
+}
+
+.logo-stars {
+  font-size: 1.2rem;
+  margin-bottom: 6px;
+  letter-spacing: 6px;
+}
+
+.logo-number {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 3.1rem;
+  color: var(--accent-gold);
+  text-shadow: 4px 4px 0 #b83280, -2px -2px 0 #ff6eb4;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.logo-main {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.35rem;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #5b2c6f;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.logo-sub {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.05rem;
+  color: #1a1026;
+  background: var(--border-light);
+  padding: 6px 16px;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #9b3675;
+}
+
+@keyframes floatLogo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.title-prompt {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+  animation: blinkText 1.4s infinite;
+}
+
+@keyframes blinkText {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.mode-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pixel-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  padding: 16px 14px;
+  border-radius: 12px;
   cursor: pointer;
-  box-shadow: 4px 4px 0 0 var(--ink);
-  animation: pop 160ms steps(3) both;
-}
-.btn:nth-child(2) { background: var(--mint); animation-delay: 60ms; }
-.btn:nth-child(3) { background: var(--lilac); animation-delay: 120ms; }
-.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
-.btn:focus-visible { outline: 3px dashed var(--pink); outline-offset: 2px; }
-.btn.big { text-align: center; background: var(--pink); font-size: 12px; padding: 16px 10px; animation: pop 160ms steps(3) both, wiggle 1s steps(2) .3s infinite; }
-@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes wiggle { 50% { transform: translateY(-3px); } }
-
-/* Confeti */
-#confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-#confetti i {
-  position: absolute; top: -12px; width: 8px; height: 8px;
-  animation: fall linear forwards;
-}
-@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(540deg); } }
-
-@media (min-height: 760px) { #text { font-size: 12px; } .btn { font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) {
-  .btn, .btn.big { animation: none; }
-  #confetti { display: none; }
+  transition: transform 0.12s ease;
 }
 
-/* ---------- Efectos sobre los avatares ---------- */
-/* Llama de vela / ojo de fuego en forma de llama pixelada (rejilla de 8x12 "píxeles").
-   El span lleva el brillo (drop-shadow sigue la silueta) y los ::before/::after la forma. */
-.fx-flame {
-  --outer: #ff9a1f;
-  --core: #fff3a8;
-  --glow: rgba(255, 150, 30, .9);
+.pixel-btn .btn-desc {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.pixel-btn.easy {
+  background: linear-gradient(180deg, #ff7eb9 0%, #e04891 100%);
+  border: 3px solid #ffc2df;
+  box-shadow: 0 5px 0 #8a1c53;
+  color: #fff;
+}
+
+.pixel-btn.hard {
+  background: linear-gradient(180deg, #ff6b4a 0%, #c92a2a 100%);
+  border: 3px solid #ffc9c9;
+  box-shadow: 0 5px 0 #6e1414;
+  color: #fff;
+}
+
+.pixel-btn:active {
+  transform: translateY(3px);
+}
+
+/* ================= PANTALLA DE JUEGO ================= */
+.game-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 44px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -10px;
+  z-index: 5;
+}
+
+.avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.avatar-wrap.slide {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateY(10px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.avatar-fx {
   position: absolute;
-  width: 3.4%;
-  aspect-ratio: 2 / 3;
-  transform: translate(-50%, -50%);
-  transform-origin: 50% 90%;
-  filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow));
-  animation: flicker 0.9s ease-in-out infinite;
-}
-.fx-flame::before, .fx-flame::after { content: ""; position: absolute; inset: 0; }
-.fx-flame::before {
-  background: var(--outer);
-  clip-path: polygon(37.5% 0, 50% 0, 50% 16.7%, 62.5% 16.7%, 62.5% 33.3%, 75% 33.3%, 75% 50%, 87.5% 50%,
-    87.5% 83.3%, 75% 83.3%, 75% 91.7%, 62.5% 91.7%, 62.5% 100%, 37.5% 100%, 37.5% 91.7%, 25% 91.7%,
-    25% 83.3%, 12.5% 83.3%, 12.5% 58.3%, 25% 58.3%, 25% 41.7%, 37.5% 41.7%);
-}
-.fx-flame::after {
-  background: var(--core);
-  clip-path: polygon(50% 41.7%, 62.5% 41.7%, 62.5% 58.3%, 75% 58.3%, 75% 83.3%, 62.5% 83.3%, 62.5% 91.7%,
-    37.5% 91.7%, 37.5% 83.3%, 25% 83.3%, 25% 66.7%, 37.5% 66.7%, 37.5% 50%, 50% 50%);
-}
-/* Ojos de fuego: más rojizos, intensos y con brillo permanente */
-.fx-flame.eye {
-  --outer: #e60000;
-  --core: #ff8c00;
-  --glow: rgba(255, 20, 0, 1);
-  width: 6%;
-  animation-duration: .55s;
-}
-@keyframes flicker {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-    filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)) brightness(1);
-  }
-  35% {
-    transform: translate(-50%, -54%) scale(1.18, 1.28);
-    opacity: 1;
-    filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 14px var(--glow)) brightness(1.25);
-  }
-  70% {
-    transform: translate(-50%, -48%) scale(.94, .98);
-    opacity: 0.95;
-    filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow)) brightness(1.05);
-  }
+  inset: 0;
+  pointer-events: none;
 }
 
-/* Interrogaciones flotantes */
+/* Efectos sobre avatar (llamas, ojos, interrogaciones) */
+.fx-flame {
+  position: absolute;
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle at 50% 70%, #fff799, #ff9900 60%, transparent 75%);
+  border-radius: 50% 50% 35% 35%;
+  transform: translate(-50%, -100%);
+  animation: flicker 0.4s infinite alternate;
+}
+
+.fx-flame.eye {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle, #fff 10%, #ff3b00 65%, transparent 80%);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes flicker {
+  from { transform: translate(-50%, -100%) scale(0.92); opacity: 0.85; }
+  to { transform: translate(-50%, -100%) scale(1.1); opacity: 1; }
+}
+
 .fx-q {
   position: absolute;
-  font-size: clamp(14px, 7cqw, 30px);
-  line-height: 1;
-  color: var(--pink);
-  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink);
-  opacity: 0;
-  animation: floatQ 2.8s ease-in infinite;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.9rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 0 #000;
+  animation: floatQ 2.2s ease-in-out infinite;
 }
+
 @keyframes floatQ {
-  0%   { transform: translate(0, 0) rotate(-8deg) scale(.8); opacity: 0; }
-  20%  { opacity: 1; }
-  60%  { transform: translate(8px, -30px) rotate(8deg) scale(1); opacity: 1; }
-  100% { transform: translate(-4px, -60px) rotate(-6deg) scale(1.1); opacity: 0; }
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(-10px); opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .fx-flame, .fx-q { animation: none; opacity: 1; }
+
+/* Caja de diálogo */
+.dialog-box {
+  width: 100%;
+  background: var(--card-bg);
+  border: 4px solid var(--border-light);
+  box-shadow: 0 6px 0 var(--border-dark), 0 12px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 16px;
+  padding: 24px 18px 18px;
+  position: relative;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.speaker-tag {
+  position: absolute;
+  top: -15px;
+  left: 16px;
+  background: var(--border-light);
+  color: #1c1326;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.65rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--border-dark);
+}
+
+.dialog-text {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  min-height: 3.2em;
+}
+
+/* Botones de respuesta */
+.actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn {
+  width: 100%;
+  background: #3a2352;
+  color: #fff;
+  border: 3px solid #c9b6ff;
+  box-shadow: 0 4px 0 #211233;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.btn:hover {
+  background: #4d2f6d;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #211233;
+}
+
+.btn.big {
+  background: linear-gradient(180deg, #ffe27a 0%, #f5b700 100%);
+  color: #241734;
+  border-color: #fff3bf;
+  box-shadow: 0 5px 0 #996c00;
+  font-size: 1.08rem;
+}
+
+/* Confeti */
+#confetti i {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  to {
+    transform: translate(var(--dx), 105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* Lluvia (Game Over) */
+.rain-drop {
+  position: absolute;
+  top: -20px;
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(180deg, rgba(174, 214, 241, 0), rgba(174, 214, 241, 0.75));
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall {
+  to {
+    transform: translateY(105vh);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
