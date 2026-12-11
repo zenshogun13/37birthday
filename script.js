@@ -104,7 +104,7 @@ const CONFIG = {
     optionA: {
       label: "Premio extra",
       title: "🎁 PREMIO EXTRA",
-      text: "Has elegido el premio extra: cena donde tú quieras y un regalo sorpresa (que esta en camino). ¡Cobra cuando quieras!",
+      text: "Has elegido el premio extra: cena donde tú quieras y un regalo sorpresa. ¡Disfruta del regalo!",
       img: "img/avaricia.png",
     },
     optionB: {
